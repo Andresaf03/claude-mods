@@ -1,0 +1,10 @@
+{
+  "name": "where-am-i",
+  "version": "0.1.9-andres.1",
+  "description": "A live recap above the prompt in aligned rows: goal, now, waiting on you, next. /where for a longer one.",
+  "author": {
+    "name": "Andrés (fork of Hamza Zafar)"
+  },
+  "types": "./types/index.d.ts",
+  "license": "MIT"
+}

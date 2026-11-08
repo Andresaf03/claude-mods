@@ -1,0 +1,39 @@
+{
+  "name": "mis-mods",
+  "owner": {
+    "name": "Andrés"
+  },
+  "plugins": [
+    {
+      "name": "prompt-enhancer",
+      "source": "./mods/prompt-enhancer",
+      "description": "Enhance y Send sobre la caja del prompt: convierte una idea corta en un prompt completo sin enviarlo. /enhance <idea>."
+    },
+    {
+      "name": "context-mini",
+      "source": "./mods/context-mini",
+      "description": "Contexto en una línea; desglose al pasar el mouse. /contexto mini|detalle|off. Basado en context-bar (MIT)."
+    },
+    {
+      "name": "where-am-i",
+      "source": "./mods/where-am-i",
+      "description": "Goal / Now / Tú / Next en filas alineadas. /where para un resumen largo. Fork de where-am-i (MIT)."
+    },
+    {
+      "name": "next-steps",
+      "source": "./mods/next-steps",
+      "description": "Tras cada turno, 2-3 prompts sugeridos, uno por fila y alineados; 1-3 lo escribe, 0 oculta. Fork de next-steps (MIT)."
+    },
+    {
+      "name": "usage-meter",
+      "source": "./mods/usage-meter",
+      "description": "Uso del plan en barras de progreso: 5 h y 7 días, %, hora local de reinicio y costo. Fork de usage-meter (MIT)."
+    },
+    {
+      "name": "mission-control",
+      "source": "./mods/mission-control",
+      "description": "Agente principal y subagentes como chips alineados; /mission abre el mapa en vivo. Fork de mission-control (MIT)."
+    }
+  ],
+  "description": "Mods propios de Andrés para Claude Code"
+}

@@ -1,0 +1,13 @@
+# Retired mods stay local
+_retirados/
+
+# Written by Claude Code when it loads a mod
+.claude-plugin/types/
+mods/*/.claude-plugin/types/
+.mcpb-cache/
+
+# OS and editor files
+.DS_Store
+*~
+*.swp
+*.log

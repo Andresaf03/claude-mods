@@ -1,0 +1,16 @@
+{
+  "name": "prompt-enhancer",
+  "version": "0.1.0",
+  "description": "Enhance and Send buttons above the prompt: turns a short idea into a full prompt (task, skills, context, questions, expected result) in the prompt box, without sending it. /enhance <idea> does the same.",
+  "author": { "name": "Andrés" },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "model": {
+      "type": "string",
+      "title": "Model",
+      "default": "sonnet",
+      "options": ["sonnet", "haiku", "opus"],
+      "description": "Model that rewrites the prompt. Sonnet is the balance between quality and usage."
+    }
+  }
+}

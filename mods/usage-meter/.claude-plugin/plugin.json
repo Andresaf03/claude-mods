@@ -1,0 +1,10 @@
+{
+  "name": "usage-meter",
+  "version": "0.1.1-andres.1",
+  "description": "Your plan usage as progress bars above the prompt: 5-hour and 7-day windows, percent, the local reset time and the session cost.",
+  "author": {
+    "name": "Andrés (fork of Hamza Zafar)"
+  },
+  "types": "./types/index.d.ts",
+  "license": "MIT"
+}
