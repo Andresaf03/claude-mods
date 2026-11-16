@@ -5,7 +5,7 @@ import { cleanOutput } from '../hooks/register'
 const BAND = {
   plugin: 'prompt-enhancer',
   component: 'AbovePrompt',
-  props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} },
 } as const
 
 const REWRITE = '**Tarea:** Agregar validación al login.\n\n**Resultado esperado:** tests pasan.'

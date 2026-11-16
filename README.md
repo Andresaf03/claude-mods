@@ -47,7 +47,7 @@ Instalados con alcance User aparecen en todas tus sesiones nuevas, en la Termina
 
 ### Orden de las bandas (opcional)
 
-Para el orden del ejemplo, guarda esto en `~/.claude/claude-code-mods/bands.json` (de arriba abajo; el último queda pegado al prompt):
+Desde Claude Code 2.1.323 el propio Claude Code apila una fila por mod (y en la app deja un pequeño espacio entre ellas); estos mods las reordenan según este archivo. Para el orden del ejemplo, guárdalo en `~/.claude/claude-code-mods/bands.json` (de arriba abajo; el último queda pegado al prompt):
 
 ```json
 { "order": ["mission-control", "where-am-i", "next-steps", "usage-meter", "context-mini", "prompt-enhancer"] }

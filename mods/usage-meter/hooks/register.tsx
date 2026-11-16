@@ -8,7 +8,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { UsageMeterSnapshot, UsageMeterWindow } from '../types'
-import { bandsFile, parseOrder, stackBands } from './bands'
+import { bandsFile, orderRows, parseOrder, stackBands } from './bands'
 
 const LABEL_WIDTH = 9 // cells: the label column every band of mine shares
 const BAR_WIDTH = 10 // cells: the same width as the context bar, so the bars line up
@@ -82,11 +82,10 @@ export const register: Register = on => {
     const cost = columns >= NARROW && snap.costUsd !== undefined && snap.costUsd > 0 ? `$${snap.costUsd.toFixed(2)}` : ''
 
     const { Box, Text } = $.ui.resolve(e)
-    // A top margin separates the usage from the plan above it (half a row on the desktop app, one
-    // on the terminal); then every window on one row, the first one's label in the label column
-    // so its bar starts where the context bar does.
+    // Every window on one row, the first one's label in the label column so its bar starts where
+    // the context bar does. No spacer of its own: Claude Code 2.1.323+ separates each plugin's row.
     const mine = (
-      <Box flexDirection="column" paddingX={1} marginTop={1}>
+      <Box flexDirection="column" paddingX={1}>
         <Box flexDirection="row">
           <Box width={LABEL_WIDTH} flexShrink={0}>
             <Text dimColor>{first.label}</Text>
@@ -108,6 +107,13 @@ export const register: Register = on => {
     )
     bandOrder ??= readBandOrder($).catch(() => [])
     return stackBands(rest, 'usage-meter', mine, 'above', await bandOrder)
+  })
+
+  // Claude Code 2.1.323+: the engine stacks each plugin's row; the band order sorts them here.
+  on('ui.render', { component: 'AbovePromptList' }, async ($, e, next) => {
+    bandOrder ??= readBandOrder($).catch(() => [])
+    const rows = orderRows(e.props.rows, await bandOrder)
+    return next(rows ? { ...e, props: { ...e.props, rows } } : e)
   })
 }
 

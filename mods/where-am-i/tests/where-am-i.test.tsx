@@ -5,7 +5,7 @@ import { resetBandOrder } from '../hooks/register'
 const BAND = {
   plugin: 'where-am-i',
   component: 'AbovePrompt',
-  props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} },
+  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} },
 } as const
 
 // Stands for the engine: the recap is already held, as after a turn.

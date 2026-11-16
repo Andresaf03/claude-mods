@@ -1,6 +1,6 @@
 {
   "name": "next-steps",
-  "version": "0.3.0-andres.1",
+  "version": "0.3.0-andres.2",
   "description": "After each turn, 2 or 3 likely next prompts above the prompt. One per row, aligned. Press 1, 2 or 3 in an empty prompt to draft one, 0 to dismiss.",
   "author": {
     "name": "Andrés (fork of Hamza Zafar)"

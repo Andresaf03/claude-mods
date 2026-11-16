@@ -1,6 +1,6 @@
 {
   "name": "prompt-enhancer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Enhance and Send buttons above the prompt: turns a short idea into a full prompt (task, skills, context, questions, expected result) in the prompt box, without sending it. /enhance <idea> does the same.",
   "author": { "name": "Andrés" },
   "types": "./types/index.d.ts",

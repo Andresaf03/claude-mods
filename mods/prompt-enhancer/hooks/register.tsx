@@ -7,7 +7,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { EnhancerStatus } from '../types'
-import { bandsFile, parseOrder, stackBands } from './bands'
+import { bandsFile, orderRows, parseOrder, stackBands } from './bands'
 
 const NAME = 'prompt-enhancer'
 const MODELS = ['sonnet', 'haiku', 'opus'] as const
@@ -63,11 +63,10 @@ export const register: Register = (on, options) => {
 
     const { Box, Button, Text } = $.ui.resolve(e)
     const isWorking = (await read($, status)) === 'working'
-    // A blank row first: it separates the buttons from the bands above, and on the desktop app a
-    // Button stands taller than a row of text, so without it the buttons reach into the row above.
+    // No spacer of its own: Claude Code 2.1.323+ separates each plugin's row, which also gives the
+    // taller desktop Buttons their room.
     const band = (
       <Box flexDirection="column" paddingX={1}>
-        <Text> </Text>
         {isWorking ? (
           <Text color="magenta">Mejorando tu prompt…</Text>
         ) : (
@@ -81,6 +80,13 @@ export const register: Register = (on, options) => {
     )
     const order = await (bandOrder ??= readBandOrder($).catch(() => []))
     return stackBands(rest, NAME, band, 'below', order)
+  })
+
+  // Claude Code 2.1.323+: the engine stacks each plugin's row; the band order sorts them here.
+  on('ui.render', { component: 'AbovePromptList' }, async ($, e, next) => {
+    bandOrder ??= readBandOrder($).catch(() => [])
+    const rows = orderRows(e.props.rows, await bandOrder)
+    return next(rows ? { ...e, props: { ...e.props, rows } } : e)
   })
 }
 

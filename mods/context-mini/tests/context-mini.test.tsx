@@ -5,7 +5,7 @@ import { nextMode, resetBandOrder } from '../hooks/register'
 const BAND = {
   plugin: 'context-mini',
   component: 'AbovePrompt',
-  props: { hasSurvey: false, isWorking: false, maxRows: 20, bodyColumns: 120, scroll: { offset: 0, bodyRows: 20 }, view: {} },
+  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 20, bodyColumns: 120, scroll: { offset: 0, bodyRows: 20 }, view: {} },
 } as const
 
 const BREAKDOWN = {
