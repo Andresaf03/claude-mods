@@ -13,10 +13,12 @@ Next     1  Reinicio el Mac ahora, ¿qué hago antes?
 5h       ━━━━━━━━── 85% · 2h17m     7d ━━──────── 23% · sáb 02:00     $10.69
 Contexto ━━━─────── 28% · 279k/1M
 
-[Enhance] [Send]
+[Enhance] [Send]                                          [▾ Compactar]
 ```
 
 Todas las filas comparten una columna de labels de ancho fijo, así quedan alineadas en la Terminal y en la app de escritorio (que usa letra proporcional).
+
+Cuando quieras leer a Claude sin el tablero encima, **▾** lo baja un nivel y **▴** lo sube (ver [Compactar u ocultar el tablero](#compactar-u-ocultar-el-tablero)).
 
 ## Instalar
 
@@ -53,6 +55,23 @@ Desde Claude Code 2.1.323 el propio Claude Code apila una fila por mod (y en la 
 { "order": ["mission-control", "where-am-i", "next-steps", "usage-meter", "context-mini", "prompt-enhancer"] }
 ```
 
+### Compactar u ocultar el tablero
+
+La fila de `prompt-enhancer` tiene, a la derecha, los botones de nivel. Siguen visibles mientras Claude trabaja, así puedes bajar el tablero justo cuando quieres leer la respuesta.
+
+| Nivel | Qué queda a la vista | Botones |
+| --- | --- | --- |
+| completo | todo, como en el ejemplo | **▾ Compactar** |
+| compacto | Goal/Now (where-am-i), la barra 5h/7d (usage-meter) y la fila de botones | **▾ Ocultar** · **▴ Todo** |
+| oculto | solo la fila de botones | **▴ Tablero** |
+
+- También con `/tablero completo`, `/tablero compacto` u `/tablero oculto`. `/tablero` solo baja un nivel (de oculto vuelve a completo).
+- Atajos tras `ctrl+x tab`: `b` baja, `v` sube.
+- El nivel se recuerda entre sesiones. Solo oculta filas de estos 6 mods; las de otros plugins no se tocan.
+- Necesita `prompt-enhancer` instalado. `/enhance off` esconde Enhance y Send, pero los botones de nivel se quedan.
+- Expandido, la app de escritorio deja un hueco entre la fila de cada mod: lo dibuja la app, no los mods.
+- Nunca hace scroll: si la ventana es baja y el tablero no cabe, se quitan primero las filas menos necesarias (Agentes, luego Contexto, Next, uso y Goal/Now). La fila de botones y las de otros plugins nunca se quitan.
+
 ## Los mods
 
 | Mod | Qué hace | Cómo se usa | Costo |
@@ -62,7 +81,7 @@ Desde Claude Code 2.1.323 el propio Claude Code apila una fila por mod (y en la 
 | **mission-control** | El agente principal y sus subagentes con su estado (● amarillo corriendo, verde terminado, rojo falló) y cuántas tools usó cada uno | Automático durante el turno y 30 s después. `/mission` abre el mapa en vivo · `q` cierra | Solo al abrir `/mission` |
 | **where-am-i** | Goal, Now y Tú (lo que Claude espera de ti) | Automático. `/where` resumen largo | 1-2 llamadas chicas a Haiku por turno |
 | **next-steps** | 2-3 prompts siguientes sugeridos, uno por fila | En la caja vacía: `1` `2` `3` lo escribe, `0` lo oculta. Idioma configurable (`language`, por defecto Spanish) | 1 llamada chica a Haiku por turno |
-| **prompt-enhancer** | Convierte una idea corta en un prompt completo: tarea, skills que encajan, contexto del proyecto, decisiones a preguntarte y resultado esperado. **No lo envía** | Escribe la idea → **Enhance** → revisa → **Send** o Enter. Atajo: `ctrl+x tab`, luego `e` / `s`. O `/enhance <idea>`. Ocultar: `/enhance off` | Sonnet, solo al pulsar Enhance (modelo configurable) |
+| **prompt-enhancer** | Convierte una idea corta en un prompt completo: tarea, skills que encajan, contexto del proyecto, decisiones a preguntarte y resultado esperado. **No lo envía**. También lleva los botones para compactar u ocultar el tablero | Escribe la idea → **Enhance** → revisa → **Send** o Enter. Atajo: `ctrl+x tab`, luego `e` / `s`. O `/enhance <idea>`. Ocultar Enhance y Send: `/enhance off`. Nivel del tablero: **▾** / **▴** o `/tablero` | Sonnet, solo al pulsar Enhance (modelo configurable) |
 
 Para gastar lo mínimo de tu límite de 5 h, apaga primero `where-am-i` y `next-steps`: son los únicos que llaman al modelo en cada turno.
 
@@ -74,7 +93,7 @@ De [hamzafer/claude-code-mods](https://github.com/hamzafer/claude-code-mods): `s
 
 - **Terminal:** `/plugin` → **Installed** → muévete al mod → **Espacio** apaga/prende → **Enter → Uninstall** lo quita.
 - **Cualquier shell** (sirve para la app): `claude plugin disable next-steps@mis-mods` · `claude plugin enable next-steps@mis-mods`.
-- **Interruptores sin desinstalar:** `/contexto off`, `/enhance off`.
+- **Interruptores sin desinstalar:** `/contexto off`, `/enhance off`, `/tablero oculto`.
 
 ## Desarrollo
 

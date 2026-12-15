@@ -1,7 +1,7 @@
 {
   "name": "context-mini",
-  "version": "0.1.1",
-  "description": "Your context window in one line above the prompt: a stacked bar, tokens used, percent and the compaction point. Hover it for the breakdown by category. /contexto switches between mini and detail, or hides it. Based on context-bar by Hamza Zafar (MIT).",
+  "version": "0.1.2",
+  "description": "Your context window in one line above the prompt: a stacked bar, tokens used, percent and the compaction point. /contexto detalle shows the breakdown by category, /contexto mini goes back to one line, /contexto off hides it. Based on context-bar by Hamza Zafar (MIT).",
   "author": { "name": "Andrés" },
   "license": "MIT",
   "types": "./types/index.d.ts"

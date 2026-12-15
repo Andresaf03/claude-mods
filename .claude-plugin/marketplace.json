@@ -7,12 +7,12 @@
     {
       "name": "prompt-enhancer",
       "source": "./mods/prompt-enhancer",
-      "description": "Enhance y Send sobre la caja del prompt: convierte una idea corta en un prompt completo sin enviarlo. /enhance <idea>."
+      "description": "Enhance y Send sobre la caja del prompt: convierte una idea corta en un prompt completo sin enviarlo. /enhance <idea>. Botones para ver el tablero completo, compacto u oculto (/tablero)."
     },
     {
       "name": "context-mini",
       "source": "./mods/context-mini",
-      "description": "Contexto en una línea; desglose al pasar el mouse. /contexto mini|detalle|off. Basado en context-bar (MIT)."
+      "description": "Contexto en una línea; desglose con /contexto detalle. /contexto mini|detalle|off. Basado en context-bar (MIT)."
     },
     {
       "name": "where-am-i",

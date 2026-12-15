@@ -2,12 +2,15 @@
 //   Enhance rewrites the idea in the prompt box into a full prompt (task, skills that fit,
 //   project context, decisions to ask first, expected result) and leaves it in the box. Never sends.
 //   Send submits what the box holds. Hotkeys e and s once the band holds the keys (ctrl+x tab).
-//   /enhance <idea> does the same from a command; /enhance off|on hides or shows the band.
+//   /enhance <idea> does the same from a command; /enhance off|on hides or shows Enhance and Send.
+// The band also holds the dashboard's view buttons: ▾ lowers it (completo → compacto → oculto), ▴ raises it.
+//   /tablero [completo|compacto|oculto] does the same; the view is kept across sessions.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { EnhancerStatus } from '../types'
+import type { BandView, EnhancerStatus } from '../types'
 import { bandsFile, orderRows, parseOrder, stackBands } from './bands'
+import { isView, lower, parseView, raise, rowsThatFit, visibleRows } from './view'
 
 const NAME = 'prompt-enhancer'
 const MODELS = ['sonnet', 'haiku', 'opus'] as const
@@ -22,6 +25,16 @@ const TIMEOUT_MS = 90_000
 
 const status = atom({ plugin: 'prompt-enhancer', key: 'status' } as const, 'idle' as EnhancerStatus)
 const isEnabled = atom({ plugin: 'prompt-enhancer', key: 'isEnabled' } as const, true)
+const view = atom({ plugin: 'prompt-enhancer', key: 'view' } as const, 'completo' as BandView)
+
+// The view buttons each view draws: ▾ unless the band is at the bottom, ▴ unless it is at the top.
+const LOWER_LABEL: Partial<Record<BandView, string>> = { completo: '▾ Compactar', compacto: '▾ Ocultar' }
+const RAISE_LABEL: Partial<Record<BandView, string>> = { compacto: '▴ Todo', oculto: '▴ Tablero' }
+const VIEW_TEXT: Record<BandView, string> = {
+  completo: 'Tablero completo.',
+  compacto: 'Tablero compacto: Goal/Now, uso y botones. /tablero completo para verlo todo.',
+  oculto: 'Tablero oculto: solo esta fila de botones. /tablero completo para volver.',
+}
 
 let model: string = 'sonnet'
 let bandOrder: Promise<string[]> | undefined // read once per session
@@ -35,9 +48,23 @@ export const register: Register = (on, options) => {
       description: 'Mejora una idea corta y la deja como prompt completo en la caja (no envía)',
       argumentHint: '<idea> | on | off',
     })
+    await $.command.register({
+      name: 'tablero',
+      description: 'Muestra el tablero completo, compacto u oculto; sin argumento baja un nivel',
+      argumentHint: 'completo | compacto | oculto',
+    })
     const stored = await $.store.get('isEnabled')
     if (typeof stored === 'boolean') await update($, isEnabled, () => stored)
+    const storedView = await $.store.get('view')
+    if (isView(storedView)) await update($, view, () => storedView)
     return next(e)
+  })
+
+  on('command.run', { command: 'tablero' }, async ($, e) => {
+    const wanted = parseView(e.args, await read($, view))
+    if (!wanted) return { text: 'Uso: /tablero completo | compacto | oculto. Sin argumento baja un nivel.' }
+    await setView($, wanted)
+    return { text: VIEW_TEXT[wanted] }
   })
 
   on('command.run', { command: 'enhance' }, async ($, e) => {
@@ -46,7 +73,7 @@ export const register: Register = (on, options) => {
       const value = arg === 'on'
       await update($, isEnabled, () => value)
       await $.store.set('isEnabled', value)
-      return { text: value ? 'Prompt Enhancer: botones visibles.' : 'Prompt Enhancer: botones ocultos. /enhance on para volver.' }
+      return { text: value ? 'Prompt Enhancer: Enhance y Send visibles.' : 'Prompt Enhancer: Enhance y Send ocultos; los botones del tablero siguen. /enhance on para volver.' }
     }
     if (arg === '') {
       return { text: 'Uso: /enhance <idea>, o escribe la idea en la caja y pulsa Enhance. /enhance off|on oculta o muestra los botones.' }
@@ -57,37 +84,55 @@ export const register: Register = (on, options) => {
     return { text: 'Prompt mejorado en la caja: revísalo y pulsa Enter.' }
   })
 
+  // Always drawn (a survey aside): the view buttons must stay to bring the dashboard back,
+  // also while Claude works, when Enhance and Send step aside.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const rest = await next(e)
-    if (e.props.hasSurvey || e.props.isWorking || !(await read($, isEnabled))) return rest
+    if (e.props.hasSurvey) return rest
 
     const { Box, Button, Text } = $.ui.resolve(e)
-    const isWorking = (await read($, status)) === 'working'
+    const hasActions = !e.props.isWorking && (await read($, isEnabled))
+    const isEnhancing = (await read($, status)) === 'working'
+    const current = await read($, view)
+    const lowerLabel = LOWER_LABEL[current]
+    const raiseLabel = RAISE_LABEL[current]
     // No spacer of its own: Claude Code 2.1.323+ separates each plugin's row, which also gives the
     // taller desktop Buttons their room.
     const band = (
-      <Box flexDirection="column" paddingX={1}>
-        {isWorking ? (
-          <Text color="magenta">Mejorando tu prompt…</Text>
-        ) : (
-          <Box flexDirection="row">
-            <Button key="enhance" label="Enhance" hotkey="e" variant="primary" onPress={() => enhanceLater($)} />
-            <Text> </Text>
-            <Button key="send" label="Send" hotkey="s" onPress={() => sendLater($)} />
-          </Box>
-        )}
+      <Box flexDirection="row" paddingX={1}>
+        <Box flexDirection="row" flexGrow={1}>
+          {hasActions && isEnhancing && <Text color="magenta">Mejorando tu prompt…</Text>}
+          {hasActions && !isEnhancing && (
+            <Box flexDirection="row">
+              <Button key="enhance" label="Enhance" hotkey="e" variant="primary" onPress={() => enhanceLater($)} />
+              <Text> </Text>
+              <Button key="send" label="Send" hotkey="s" onPress={() => sendLater($)} />
+            </Box>
+          )}
+        </Box>
+        {lowerLabel !== undefined && <Button key="lower" label={lowerLabel} hotkey="b" onPress={() => setView($, lower(current))} />}
+        {lowerLabel !== undefined && raiseLabel !== undefined && <Text> </Text>}
+        {raiseLabel !== undefined && <Button key="raise" label={raiseLabel} hotkey="v" onPress={() => setView($, raise(current))} />}
       </Box>
     )
     const order = await (bandOrder ??= readBandOrder($).catch(() => []))
     return stackBands(rest, NAME, band, 'below', order)
   })
 
-  // Claude Code 2.1.323+: the engine stacks each plugin's row; the band order sorts them here.
+  // Claude Code 2.1.323+: the engine stacks each plugin's row. The view hides dashboard rows,
+  // rows that would make the band scroll go, then the band order sorts what is left.
   on('ui.render', { component: 'AbovePromptList' }, async ($, e, next) => {
     bandOrder ??= readBandOrder($).catch(() => [])
-    const rows = orderRows(e.props.rows, await bandOrder)
-    return next(rows ? { ...e, props: { ...e.props, rows } } : e)
+    const shown = rowsThatFit(visibleRows(e.props.rows, await read($, view)), e.props.maxRows, e.surface === 'desktop')
+    const rows = orderRows(shown, await bandOrder) ?? shown
+    return next(rows === e.props.rows ? e : { ...e, props: { ...e.props, rows } })
   })
+}
+
+// Shows the view now and keeps it for the next session.
+async function setView($: EngineInterface, wanted: BandView): Promise<void> {
+  await update($, view, () => wanted)
+  await $.store.set('view', wanted)
 }
 
 // A press hook has 10 s of its own time, and a model call made through the drawing's `$`
